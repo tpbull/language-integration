@@ -1,15 +1,20 @@
-import express from 'express';
-import flashCardsRouter from './controllers/FlashCardsRouter.js';
+import { initDatabase } from './db/database.js';
+import { createApp } from './app.js';
 
-const app = express();
-const port = 3000;
+const port = Number(process.env.PORT) || 3000;
+const db = initDatabase();
+const app = createApp(db);
 
-app.get('/', (req, res) => {
-  res.send('Hello World!');
+const server = app.listen(port, () => {
+    console.log(`Server is running at http://localhost:${port}`);
 });
 
-app.use('/api/flashCardsService', flashCardsRouter);
+function shutdown() {
+    server.close(() => {
+        db.close();
+        process.exit(0);
+    });
+}
 
-app.listen(port, () => {
-  console.log(`Server is running at http://localhost:${port}`);
-}); 
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);

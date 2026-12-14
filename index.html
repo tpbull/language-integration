@@ -3,22 +3,356 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flash Cards</title>
+    <title>Meo — Language Integration Flashcards</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./styles/styles.css" />
 </head>
 <body>
-    <div class="Container">
-        <div class="FlashCardContainer ContentEntry">
-            <div class="FlashCard">
-                <div class="Front">
-                    <p>Question 1</p>
+    <div class="AppShell">
+        <header class="MobileHeader">
+            <button type="button" class="IconBtn" id="mobileMenuBtn" aria-label="Open navigation">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+            <div class="MobileBrand">
+                <span class="BrandMark" aria-hidden="true"></span>
+                <span>Meo</span>
+            </div>
+            <button type="button" class="Btn BtnSecondary BtnSm" id="mobileAgentBtn" aria-label="Toggle AI Tutor">
+                AI Tutor
+            </button>
+        </header>
+
+        <div class="SidebarBackdrop" id="sidebarBackdrop"></div>
+
+        <div class="Container" id="appContainer">
+            <aside class="AppSidebar" id="appSidebar" aria-label="Primary navigation">
+                <!-- Populated by deckSidebar.js -->
+            </aside>
+
+            <main class="ContentEntry" id="workspaceRoot" tabindex="-1">
+                <div class="LoadingState">Loading your decks...</div>
+            </main>
+
+            <aside class="AgentContainer" id="agentContainer" aria-label="Meo AI Tutor">
+                <div class="AgentHeader">
+                    <div class="AgentIdentity">
+                        <div class="AgentAvatar" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="AgentTitle">Meo AI</div>
+                            <div class="AgentSubtitle">Language &amp; deck tutor</div>
+                        </div>
+                    </div>
+                    <div class="AgentHeaderActions">
+                        <span class="StatusPill">
+                            <span class="StatusDot" aria-hidden="true"></span>
+                            Phase 3
+                        </span>
+                        <button type="button" class="IconBtn AgentCloseBtn" id="closeAgentBtn" aria-label="Close AI panel">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
-                <div class="Back">
-                    <p>Answer 1</p>
+
+                <div class="AgentMessages">
+                    <div class="ChatBubble ChatBubbleUser">
+                        Give me contextual vocabulary phrases I can save to my active deck.
+                    </div>
+                    <div class="ChatBubble ChatBubbleAssistant">
+                        AI tutor chat, live streaming replies, and one-click flashcard imports will unlock here in Phase 3 (Task 3.2).
+                    </div>
+                    <div class="SuggestedCardPreview">
+                        <div class="SuggestedCardHeader">
+                            <span class="Eyebrow">SUGGESTED FLASHCARDS</span>
+                            <span class="YellowChip">Preview</span>
+                        </div>
+                        <div class="SuggestedPreviewItem">
+                            <div>
+                                <div class="SuggestedFront">Manage your decks first</div>
+                                <div class="SuggestedMeta">Create decks &amp; cards on the left to prepare your library</div>
+                            </div>
+                        </div>
+                        <button type="button" class="Btn BtnAccent BtnFull" id="agentQuickDeckBtn">
+                            + Create a deck now
+                        </button>
+                    </div>
+                </div>
+
+                <div class="AgentComposer">
+                    <div class="PromptChipRow">
+                        <span class="PromptChip">Quiz due cards</span>
+                        <span class="PromptChip">Draft 5 cards</span>
+                        <span class="PromptChip">Grammar tip</span>
+                    </div>
+                    <div class="ComposerBox">
+                        <input
+                            type="text"
+                            class="ComposerInput"
+                            placeholder="Meo AI connects in Phase 3..."
+                            disabled
+                            aria-label="AI Tutor message input (available in Phase 3)"
+                        />
+                        <button type="button" class="ComposerSendBtn" disabled aria-label="Send message">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="19" x2="12" y2="5"></line>
+                                <polyline points="5 12 12 5 19 12"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Deck Create / Edit Modal -->
+    <dialog class="Modal" id="deckModal" aria-labelledby="deckModalTitle">
+        <form class="ModalForm" id="deckForm" novalidate>
+            <div class="ModalHeader">
+                <div>
+                    <div class="Eyebrow" id="deckModalEyebrow">DECK LIBRARY</div>
+                    <h2 class="ModalTitle" id="deckModalTitle">Create new deck</h2>
+                </div>
+                <button type="button" class="IconBtn" data-close-modal="deckModal" aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="ModalBody">
+                <div class="FormAlert" id="deckFormError" hidden></div>
+
+                <div class="FormGroup">
+                    <label class="FormLabel" for="deckNameInput">
+                        Deck name <span class="RequiredMark">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="deckNameInput"
+                        name="name"
+                        class="FormInput"
+                        placeholder="e.g., Japanese — N4 Travel Essentials"
+                        required
+                        maxlength="120"
+                    />
+                </div>
+
+                <div class="FormGroup">
+                    <label class="FormLabel" for="deckLanguageInput">Target language / category</label>
+                    <input
+                        type="text"
+                        id="deckLanguageInput"
+                        name="targetLanguage"
+                        class="FormInput"
+                        placeholder="e.g., Japanese, Spanish, French"
+                        maxlength="60"
+                    />
+                </div>
+
+                <div class="FormGroup">
+                    <label class="FormLabel" for="deckDescriptionInput">Description</label>
+                    <textarea
+                        id="deckDescriptionInput"
+                        name="description"
+                        class="FormTextarea"
+                        rows="3"
+                        placeholder="Optional notes on what this deck covers..."
+                        maxlength="500"
+                    ></textarea>
                 </div>
             </div>
+
+            <div class="ModalFooter">
+                <button type="button" class="Btn BtnSecondary" data-close-modal="deckModal">Cancel</button>
+                <button type="submit" class="Btn BtnPrimary" id="deckSubmitBtn">Create deck</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Flashcard Create / Edit Modal -->
+    <dialog class="Modal ModalLg" id="cardModal" aria-labelledby="cardModalTitle">
+        <form class="ModalForm" id="cardForm" novalidate>
+            <div class="ModalHeader">
+                <div>
+                    <div class="Eyebrow" id="cardModalEyebrow">FLASHCARD</div>
+                    <h2 class="ModalTitle" id="cardModalTitle">New flashcard</h2>
+                </div>
+                <button type="button" class="IconBtn" data-close-modal="cardModal" aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="ModalBody">
+                <div class="FormAlert" id="cardFormError" hidden></div>
+
+                <div class="FormRow">
+                    <div class="FormGroup">
+                        <label class="FormLabel" for="cardDeckSelect">Deck <span class="RequiredMark">*</span></label>
+                        <select id="cardDeckSelect" name="deckId" class="FormSelect" required></select>
+                    </div>
+                    <div class="FormGroup">
+                        <label class="FormLabel" for="cardPosInput">Part of speech</label>
+                        <input
+                            type="text"
+                            id="cardPosInput"
+                            name="partOfSpeech"
+                            class="FormInput"
+                            list="posSuggestions"
+                            placeholder="e.g., Noun, Verb, Phrase"
+                            maxlength="40"
+                        />
+                        <datalist id="posSuggestions">
+                            <option value="Noun"></option>
+                            <option value="Verb"></option>
+                            <option value="Adjective"></option>
+                            <option value="Adverb"></option>
+                            <option value="Phrase"></option>
+                            <option value="Expression"></option>
+                            <option value="Pronoun"></option>
+                            <option value="Preposition"></option>
+                            <option value="Conjunction"></option>
+                        </datalist>
+                    </div>
+                </div>
+
+                <div class="FormRow">
+                    <div class="FormGroup">
+                        <label class="FormLabel" for="cardFrontInput">
+                            Front (word / prompt) <span class="RequiredMark">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="cardFrontInput"
+                            name="front"
+                            class="FormInput"
+                            placeholder="e.g., 駅 (えき)"
+                            required
+                        />
+                    </div>
+                    <div class="FormGroup">
+                        <label class="FormLabel" for="cardBackInput">
+                            Back (meaning / translation) <span class="RequiredMark">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="cardBackInput"
+                            name="back"
+                            class="FormInput"
+                            placeholder="e.g., Train station"
+                            required
+                        />
+                    </div>
+                </div>
+
+                <div class="FormRow">
+                    <div class="FormGroup">
+                        <label class="FormLabel" for="cardPhoneticsInput">Phonetics / pronunciation</label>
+                        <input
+                            type="text"
+                            id="cardPhoneticsInput"
+                            name="phonetics"
+                            class="FormInput"
+                            placeholder="e.g., eki / /e.ki/"
+                        />
+                    </div>
+                    <div class="FormGroup">
+                        <label class="FormLabel" for="cardTagsInput">Tags (comma-separated)</label>
+                        <input
+                            type="text"
+                            id="cardTagsInput"
+                            name="tags"
+                            class="FormInput"
+                            placeholder="e.g., travel, n4, transit"
+                        />
+                    </div>
+                </div>
+
+                <div class="FormGroup">
+                    <label class="FormLabel" for="cardExampleInput">Example sentence</label>
+                    <input
+                        type="text"
+                        id="cardExampleInput"
+                        name="exampleSentence"
+                        class="FormInput"
+                        placeholder="e.g., 駅はどこですか。"
+                    />
+                </div>
+
+                <div class="FormGroup">
+                    <label class="FormLabel" for="cardExampleTranslationInput">Example translation</label>
+                    <input
+                        type="text"
+                        id="cardExampleTranslationInput"
+                        name="exampleTranslation"
+                        class="FormInput"
+                        placeholder="e.g., Where is the train station?"
+                    />
+                </div>
+
+                <div class="FormGroup">
+                    <label class="FormLabel" for="cardNotesInput">Notes / grammar context</label>
+                    <textarea
+                        id="cardNotesInput"
+                        name="notes"
+                        class="FormTextarea"
+                        rows="2"
+                        placeholder="Optional usage notes, register, or mnemonics..."
+                    ></textarea>
+                </div>
+            </div>
+
+            <div class="ModalFooter">
+                <button type="button" class="Btn BtnSecondary" data-close-modal="cardModal">Cancel</button>
+                <button type="submit" class="Btn BtnPrimary" id="cardSubmitBtn">Save flashcard</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Confirm Delete Modal -->
+    <dialog class="Modal ModalSm" id="confirmModal" aria-labelledby="confirmModalTitle">
+        <div class="ModalForm">
+            <div class="ModalHeader">
+                <div>
+                    <div class="Eyebrow">CONFIRM ACTION</div>
+                    <h2 class="ModalTitle" id="confirmModalTitle">Delete item</h2>
+                </div>
+                <button type="button" class="IconBtn" data-close-modal="confirmModal" aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="ModalBody">
+                <p class="ConfirmMessage" id="confirmModalMessage"></p>
+            </div>
+
+            <div class="ModalFooter">
+                <button type="button" class="Btn BtnSecondary" data-close-modal="confirmModal">Cancel</button>
+                <button type="button" class="Btn BtnDanger" id="confirmModalActionBtn">Delete</button>
+            </div>
         </div>
-        <div class="AgentContainer ContentEntry"></div>
-    </div>
+    </dialog>
+
+    <div class="ToastContainer" id="toastContainer" aria-live="polite"></div>
+
+    <script type="module" src="./client/main.js"></script>
 </body>
 </html>

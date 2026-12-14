@@ -1,53 +1,1482 @@
+:root {
+    --bg-canvas: #ffffff;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f7f7f8;
+    --bg-sidebar: #111113;
+    --bg-sidebar-hover: #1e1e22;
+    --accent: #fadc38;
+    --accent-hover: #f2cf1d;
+    --accent-soft: #fef7cc;
+    --ink-primary: #111113;
+    --ink-secondary: #52525b;
+    --ink-muted: #71717a;
+    --ink-on-dark: #ffffff;
+    --ink-on-dark-muted: #a1a1aa;
+    --border-subtle: #e4e4e7;
+    --border-strong: #111113;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --success: #15803d;
+    --success-soft: #f0fdf4;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-pill: 999px;
+    --shadow-sm: 0 1px 2px rgba(17, 17, 19, 0.04);
+    --shadow-md: 0 8px 24px rgba(17, 17, 19, 0.08);
+    --shadow-card-offset: 4px 4px 0 var(--accent);
+    --sidebar-width: 224px;
+    --agent-width: 340px;
+}
+
 * {
     box-sizing: border-box;
 }
 
+html,
 body {
-    font-family: "Noto Sans", Arial, sans-serif;
-    font-size: 16px;
+    height: 100%;
     margin: 0;
     padding: 0;
-    
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: "Plus Jakarta Sans", "Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--ink-primary);
+    outline-offset: 2px;
+}
+
+.AppShell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.MobileHeader {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg-sidebar);
+    color: var(--ink-on-dark);
+    border-bottom: 1px solid #27272a;
+    z-index: 30;
+}
+
+.MobileHeader .IconBtn {
+    color: var(--ink-on-dark);
+}
+
+.MobileHeader .IconBtn:hover {
+    background: var(--bg-sidebar-hover);
+    color: var(--ink-on-dark);
+}
+
+.MobileBrand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+}
+
+.SidebarBackdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 17, 19, 0.45);
+    z-index: 35;
+}
+
+.SidebarBackdrop.is-visible {
+    display: block;
 }
 
 .Container {
     display: flex;
     flex-direction: row;
-    height: 100vh;
-    padding: 0.5em;
-}
-
-.ContentEntry {
-    display: flex;
-    flex-direction: column;
-    width: 75%;
-    border: 1px solid #CCC;
-    border-radius: 0.5em;
-    padding: 0.5em;
-}
-
-.ContentEntry:not(:last-child) {
-    margin-right: 0.5em;
-    flex-direction: column;
-}
-
-.FlashCardContainer {
     flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Left Sidebar */
+.AppSidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    background: var(--bg-sidebar);
+    color: var(--ink-on-dark);
     display: flex;
+    flex-direction: column;
+    padding: 20px 14px;
+    gap: 20px;
+    overflow-y: auto;
+}
+
+.BrandHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 10px;
+}
+
+.BrandMark {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--accent);
+    box-shadow: inset -4px -4px 0 rgba(17, 17, 19, 0.14);
+    flex-shrink: 0;
+}
+
+.BrandName {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--ink-on-dark);
+}
+
+.SidebarNav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.NavItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-on-dark-muted);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.NavItem:hover {
+    background: var(--bg-sidebar-hover);
+    color: var(--ink-on-dark);
+}
+
+.NavItem.is-active {
+    background: var(--accent);
+    color: var(--ink-primary);
+    font-weight: 700;
+}
+
+.NavItem svg {
+    flex-shrink: 0;
+}
+
+.SidebarSection {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    flex: 1;
+    min-height: 0;
+}
+
+.SidebarSectionHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+}
+
+.SidebarEyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #71717a;
+}
+
+.SidebarAddBtn {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: transparent;
+    color: var(--ink-on-dark-muted);
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+}
+
+.SidebarAddBtn:hover {
+    background: var(--bg-sidebar-hover);
+    color: var(--ink-on-dark);
+}
+
+.SidebarDeckList {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.SidebarDeckItem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: #d4d4d8;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.SidebarDeckItem:hover {
+    background: var(--bg-sidebar-hover);
+    color: var(--ink-on-dark);
+}
+
+.SidebarDeckItem.is-active {
+    background: rgba(250, 220, 56, 0.14);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.SidebarDeckName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.SidebarDeckCount {
+    font-size: 11px;
+    color: #a1a1aa;
+    background: rgba(255, 255, 255, 0.07);
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    flex-shrink: 0;
+}
+
+.SidebarEmpty {
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #71717a;
+}
+
+/* Main Workspace */
+.ContentEntry {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 28px 34px 40px;
+    background: var(--bg-canvas);
+}
+
+.Eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+
+.PageHeader {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.PageHeaderMain {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 220px;
+}
+
+.PageTitle {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--ink-primary);
+}
+
+.PageSubtitle {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--ink-secondary);
+}
+
+.PageActions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Search & Controls */
+.SearchInputWrap {
+    position: relative;
+    display: flex;
     align-items: center;
 }
 
-.AgentContainer {
-    width: 25%;
-    background-color: #f0f0f0;
-    padding: 20px;
+.SearchInputWrap svg {
+    position: absolute;
+    left: 12px;
+    color: var(--ink-muted);
+    pointer-events: none;
 }
 
-.FlashCard {
-    width: calc((100% - 2em) / 3);
-    height: calc((100% - 6em));
-    border-radius: 1em;
-    box-shadow: 4px 8px 12px 2px rgba(0, 0, 0, 0.15);
-    padding: 1em;
+.SearchInput {
+    width: 240px;
+    padding: 9px 14px 9px 36px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 14px;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.SearchInput:focus {
+    outline: none;
+    border-color: var(--ink-primary);
+    box-shadow: 0 0 0 3px rgba(17, 17, 19, 0.07);
+}
+
+/* Buttons */
+.Btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+    white-space: nowrap;
+}
+
+.Btn:active {
+    transform: translateY(1px);
+}
+
+.BtnSm {
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 8px;
+}
+
+.BtnFull {
+    width: 100%;
+}
+
+.BtnPrimary {
+    background: var(--ink-primary);
+    color: var(--ink-on-dark);
+}
+
+.BtnPrimary:hover {
+    background: #27272a;
+}
+
+.BtnSecondary {
+    background: var(--bg-surface);
+    border-color: var(--border-subtle);
+    color: var(--ink-primary);
+}
+
+.BtnSecondary:hover {
+    background: var(--bg-subtle);
+    border-color: #d4d4d8;
+}
+
+.BtnAccent {
+    background: var(--accent);
+    color: var(--ink-primary);
+    font-weight: 700;
+}
+
+.BtnAccent:hover {
+    background: var(--accent-hover);
+}
+
+.BtnDanger {
+    background: var(--danger);
+    color: #ffffff;
+}
+
+.BtnDanger:hover {
+    background: #b91c1c;
+}
+
+.BtnDangerGhost {
+    background: transparent;
+    border-color: var(--border-subtle);
+    color: var(--danger);
+}
+
+.BtnDangerGhost:hover {
+    background: var(--danger-soft);
+    border-color: #fecaca;
+}
+
+.IconBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.IconBtn:hover {
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+}
+
+.IconBtn.is-danger:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+/* Continue Studying Yellow Banner */
+.FeaturedBanner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: var(--accent);
+    border-radius: var(--radius-lg);
+    padding: 22px 24px;
+    margin-bottom: 24px;
+}
+
+.FeaturedInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 220px;
+}
+
+.FeaturedEyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(17, 17, 19, 0.72);
+}
+
+.FeaturedTitle {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+}
+
+.FeaturedMeta {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(17, 17, 19, 0.78);
+}
+
+.FeaturedRight {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.MasteryBox {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 140px;
+}
+
+.MasteryRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-primary);
+}
+
+.ProgressTrack {
+    width: 100%;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: rgba(17, 17, 19, 0.16);
+    overflow: hidden;
+}
+
+.ProgressFill {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--ink-primary);
+    transition: width 200ms ease;
+}
+
+/* Tabs & Toolbar */
+.FilterToolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.TabGroup {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.TabBtn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 2px 10px;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.TabBtn:hover {
+    color: var(--ink-primary);
+}
+
+.TabBtn.is-active {
+    color: var(--ink-primary);
+}
+
+.TabBtn.is-active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--ink-primary);
+}
+
+.TabCount {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+}
+
+.SortControl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-muted);
+}
+
+.SortSelect {
+    border: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 2px;
+}
+
+/* Deck Grid */
+.DeckGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.DeckCard {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 158px;
+    padding: 16px 18px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+    text-align: left;
+}
+
+.DeckCard:hover {
+    border-color: var(--ink-primary);
+    box-shadow: var(--shadow-card-offset);
+    transform: translateY(-1px);
+}
+
+.DeckCardTop {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.DeckCardActions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    opacity: 0.72;
+}
+
+.DeckCard:hover .DeckCardActions,
+.DeckCard:focus-within .DeckCardActions {
+    opacity: 1;
+}
+
+.DeckCardTitle {
+    margin: 8px 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+}
+
+.DeckCardDesc {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.DeckCardBottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 10px;
+}
+
+.DeckCardCount {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+}
+
+.BadgePill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.BadgeDue {
+    background: var(--accent);
+    color: var(--ink-primary);
+}
+
+.BadgeDone {
+    background: var(--bg-subtle);
+    color: var(--ink-muted);
+}
+
+.DeckCardCreate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 158px;
+    padding: 18px;
+    border: 1.5px dashed #d4d4d8;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 140ms ease, background 140ms ease;
+}
+
+.DeckCardCreate:hover {
+    border-color: var(--ink-primary);
+    background: var(--bg-subtle);
+}
+
+.CreateCircle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--ink-primary);
+    color: var(--ink-on-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.CreateTitle {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.CreateHint {
+    font-size: 12px;
+    color: var(--ink-muted);
+}
+
+/* Deck Detail & Flashcard Manager */
+.BreadcrumbRow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.BackBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.BackBtn:hover {
+    background: var(--bg-subtle);
+}
+
+.DeckSummaryStrip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.MetaChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.CardControlsBar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+    margin-bottom: 20px;
+}
+
+.CardControlsBar .SearchInputWrap {
+    flex: 1;
+    min-width: 200px;
+}
+
+.CardControlsBar .SearchInput {
+    width: 100%;
+    background: var(--bg-surface);
+}
+
+.FilterSelect {
+    padding: 9px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.FlashcardGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.FlashcardItem {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    border: 1.5px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.FlashcardItem:hover {
+    border-color: var(--ink-primary);
+    box-shadow: var(--shadow-card-offset);
+}
+
+.FlashcardItemHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.FlashcardBadges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.PosBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--ink-primary);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.MasteryBadge {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: var(--bg-subtle);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+}
+
+.FlashcardActions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.FlashcardFrontBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.FlashcardFront {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+    word-break: break-word;
+}
+
+.FlashcardPhonetics {
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-style: italic;
+}
+
+.FlashcardDivider {
+    height: 1px;
+    background: var(--border-subtle);
+}
+
+.FlashcardBack {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    word-break: break-word;
+}
+
+.FlashcardExample {
+    padding: 10px 12px;
+    border-left: 3px solid var(--accent);
+    background: var(--bg-subtle);
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+}
+
+.FlashcardExampleSentence {
+    font-weight: 600;
+    color: var(--ink-primary);
+}
+
+.FlashcardExampleTranslation {
+    margin-top: 2px;
+    color: var(--ink-muted);
+}
+
+.FlashcardNotes {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    line-height: 1.45;
+}
+
+.TagList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.TagChip {
+    padding: 2px 9px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease;
+}
+
+.TagChip:hover,
+.TagChip.is-selected {
+    border-color: var(--ink-primary);
+    background: var(--accent-soft);
+    color: var(--ink-primary);
+}
+
+/* Empty & Error States */
+.EmptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px 24px;
+    border: 1.5px dashed var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-subtle);
+    gap: 10px;
+}
+
+.EmptyTitle {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.EmptyText {
+    margin: 0 0 8px;
+    max-width: 420px;
+    font-size: 14px;
+    color: var(--ink-muted);
+}
+
+.LoadingState {
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-weight: 500;
+}
+
+.ProgressGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.StatCard {
+    padding: 18px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+}
+
+.StatValue {
+    margin-top: 6px;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+/* Right AI Tutor Panel */
+.AgentContainer {
+    width: var(--agent-width);
+    flex-shrink: 0;
+    border-left: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.AgentContainer.is-collapsed {
+    display: none;
+}
+
+.AgentHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.AgentIdentity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.AgentAvatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.AgentTitle {
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.AgentSubtitle {
+    font-size: 12px;
+    color: var(--ink-muted);
+}
+
+.AgentHeaderActions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.StatusPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+}
+
+.StatusDot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+.AgentCloseBtn {
+    display: none;
+}
+
+.AgentMessages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ChatBubble {
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.ChatBubbleUser {
+    align-self: flex-end;
+    max-width: 88%;
+    background: var(--ink-primary);
+    color: var(--ink-on-dark);
+    border-bottom-right-radius: 4px;
+}
+
+.ChatBubbleAssistant {
+    align-self: flex-start;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-primary);
+    border-bottom-left-radius: 4px;
+}
+
+.SuggestedCardPreview {
+    padding: 14px;
+    border: 1.5px solid var(--ink-primary);
+    border-radius: 14px;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-card-offset);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.SuggestedCardHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.YellowChip {
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    border: 1px solid #eab308;
+    background: var(--accent-soft);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.SuggestedPreviewItem {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+}
+
+.SuggestedFront {
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.SuggestedMeta {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+}
+
+.AgentComposer {
+    padding: 14px 18px 18px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.PromptChipRow {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.PromptChip {
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    color: var(--ink-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.ComposerBox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 6px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--bg-subtle);
+}
+
+.ComposerInput {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13.5px;
+    outline: none;
+}
+
+.ComposerSendBtn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: #d4d4d8;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Modals */
+.Modal {
+    width: min(520px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    box-shadow: 0 24px 48px rgba(17, 17, 19, 0.22);
+    margin: auto;
+}
+
+.ModalLg {
+    width: min(660px, calc(100vw - 32px));
+}
+
+.ModalSm {
+    width: min(440px, calc(100vw - 32px));
+}
+
+.Modal::backdrop {
+    background: rgba(17, 17, 19, 0.48);
+    backdrop-filter: blur(2px);
+}
+
+.ModalForm {
+    display: flex;
+    flex-direction: column;
+}
+
+.ModalHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.ModalTitle {
+    margin: 2px 0 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.ModalBody {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 68vh;
+    overflow-y: auto;
+}
+
+.ModalFooter {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 16px 24px 20px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.FormRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.FormGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.FormLabel {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+}
+
+.RequiredMark {
+    color: var(--danger);
+}
+
+.FormInput,
+.FormSelect,
+.FormTextarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 14px;
+}
+
+.FormInput:focus,
+.FormSelect:focus,
+.FormTextarea:focus {
+    outline: none;
+    border-color: var(--ink-primary);
+    box-shadow: 0 0 0 3px rgba(17, 17, 19, 0.08);
+}
+
+.FormAlert {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--danger-soft);
+    border: 1px solid #fecaca;
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ConfirmMessage {
+    margin: 0;
+    font-size: 14.5px;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+}
+
+/* Toast Notifications */
+.ToastContainer {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 60;
+    pointer-events: none;
+}
+
+.Toast {
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: var(--ink-primary);
+    color: var(--ink-on-dark);
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    pointer-events: auto;
+}
+
+.Toast.is-error {
+    background: var(--danger);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1180px) {
+    .AgentContainer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 45;
+        box-shadow: -8px 0 30px rgba(17, 17, 19, 0.14);
+    }
+
+    .AgentCloseBtn {
+        display: inline-flex;
+    }
+}
+
+@media (max-width: 900px) {
+    .MobileHeader {
+        display: flex;
+    }
+
+    .AppSidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 45;
+        transform: translateX(-100%);
+        transition: transform 180ms ease;
+    }
+
+    .AppSidebar.is-open {
+        transform: translateX(0);
+    }
+
+    .ContentEntry {
+        padding: 20px 18px 32px;
+    }
+
+    .PageTitle {
+        font-size: 26px;
+    }
+
+    .SearchInput {
+        width: 100%;
+    }
+
+    .FormRow {
+        grid-template-columns: 1fr;
+    }
+
+    .FlashcardGrid {
+        grid-template-columns: 1fr;
+    }
 }
