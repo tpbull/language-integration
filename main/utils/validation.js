@@ -217,3 +217,57 @@ export function validateBulkFlashcardsPayload(body) {
 
     return validatedCards;
 }
+
+const ALLOWED_RATINGS = new Set(['again', 'hard', 'good', 'easy']);
+const ALLOWED_STUDY_MODES = new Set(['priority', 'sequential', 'shuffle']);
+
+/**
+ * Validate study queue mode query parameter.
+ * @param {unknown} rawMode
+ * @returns {'priority' | 'sequential' | 'shuffle'}
+ */
+export function validateStudyMode(rawMode) {
+    if (!rawMode) {
+        return 'priority';
+    }
+    if (typeof rawMode !== 'string') {
+        throw new HttpError(400, 'Validation failed', [
+            { field: 'mode', message: 'mode must be one of: priority, sequential, shuffle' },
+        ]);
+    }
+    const normalized = rawMode.trim().toLowerCase();
+    if (!ALLOWED_STUDY_MODES.has(normalized)) {
+        throw new HttpError(400, 'Validation failed', [
+            { field: 'mode', message: 'mode must be one of: priority, sequential, shuffle' },
+        ]);
+    }
+    return /** @type {'priority' | 'sequential' | 'shuffle'} */ (normalized);
+}
+
+/**
+ * Validate flashcard review submission payload: { rating }.
+ * @param {unknown} body
+ * @returns {{ rating: 'again' | 'hard' | 'good' | 'easy' }}
+ */
+export function validateReviewPayload(body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        throw new HttpError(400, 'Validation failed', [
+            { field: 'body', message: 'Request body must be a JSON object' },
+        ]);
+    }
+
+    if (typeof body.rating !== 'string') {
+        throw new HttpError(400, 'Validation failed', [
+            { field: 'rating', message: 'rating must be one of: again, hard, good, easy' },
+        ]);
+    }
+
+    const normalized = body.rating.trim().toLowerCase();
+    if (!ALLOWED_RATINGS.has(normalized)) {
+        throw new HttpError(400, 'Validation failed', [
+            { field: 'rating', message: 'rating must be one of: again, hard, good, easy' },
+        ]);
+    }
+
+    return { rating: /** @type {'again' | 'hard' | 'good' | 'easy'} */ (normalized) };
+}

@@ -39,7 +39,7 @@ function parseTagsColumn(rawTags) {
  * Map a SQLite flashcard row to API camelCase shape.
  * @param {Record<string, unknown> | undefined} row
  */
-function mapFlashcardRow(row) {
+export function mapFlashcardRow(row) {
     if (!row) return null;
     return {
         id: row.id,
