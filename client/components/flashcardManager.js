@@ -1,5 +1,10 @@
 import { getActiveDeck } from '../state.js';
 import { el, ICONS } from '../utils/dom.js';
+import {
+    buildDeckMasteryStrip,
+    buildViewModeSwitcher,
+    renderStudyWorkspace,
+} from './studyMode.js';
 
 const COMMON_PARTS_OF_SPEECH = [
     'Noun',
@@ -70,7 +75,7 @@ function buildFeaturedBanner(decks, handlers) {
                         className: 'Btn BtnPrimary',
                         onClick: () => handlers.onOpenCreateDeck(),
                     },
-                    ['+ Create first deck']
+                    [ICONS.plus(), el('span', {}, ['Create first deck'])]
                 ),
             ]),
         ]);
@@ -88,8 +93,7 @@ function buildFeaturedBanner(decks, handlers) {
             el('span', { className: 'FeaturedEyebrow' }, ['CONTINUE LEARNING']),
             el('h2', { className: 'FeaturedTitle' }, [featured.name]),
             el('div', { className: 'FeaturedMeta' }, [
-                `${stats.total} cards · ${stats.toLearn} to learn${
-                    featured.targetLanguage ? ` · ${featured.targetLanguage}` : ''
+                `${stats.total} cards · ${stats.toLearn} to learn${featured.targetLanguage ? ` · ${featured.targetLanguage}` : ''
                 }`,
             ]),
         ]),
@@ -106,14 +110,25 @@ function buildFeaturedBanner(decks, handlers) {
                     }),
                 ]),
             ]),
+            stats.total > 0
+                ? el(
+                    'button',
+                    {
+                        type: 'button',
+                        className: 'Btn BtnPrimary',
+                        onClick: () => handlers.onStartStudyDeck(featured.id),
+                    },
+                    [ICONS.play(), el('span', {}, ['Study now'])]
+                )
+                : null,
             el(
                 'button',
                 {
                     type: 'button',
-                    className: 'Btn BtnPrimary',
+                    className: stats.total > 0 ? 'Btn BtnSecondary' : 'Btn BtnPrimary',
                     onClick: () => handlers.onSelectDeck(featured.id),
                 },
-                [ICONS.play(), el('span', {}, ['Open deck'])]
+                ['Open deck']
             ),
         ]),
     ]);
@@ -205,7 +220,7 @@ function renderDecksGridSection(host, state, handlers) {
                 onClick: () => handlers.onOpenCreateDeck(),
             },
             [
-                el('span', { className: 'CreateCircle', 'aria-hidden': 'true' }, ['+']),
+                el('span', { className: 'CreateCircle', 'aria-hidden': 'true' }, [ICONS.plus()]),
                 el('span', { className: 'CreateTitle' }, ['Create new deck']),
                 el('span', { className: 'CreateHint' }, ['Organize words by language or topic']),
             ]
@@ -314,10 +329,13 @@ function renderDecksDashboard(container, state, handlers) {
                     'button',
                     {
                         type: 'button',
-                        className: 'Btn BtnPrimary',
+                        className: 'Btn BtnPrimary CreateDeckBtn',
                         onClick: () => handlers.onOpenCreateDeck(),
                     },
-                    ['+ New deck']
+                    [
+                        el('span', { className: 'Icon', 'aria-hidden': 'true' }, [ICONS.plus()]),
+                        el('span', { className: 'BtnTitle' }, ['New Deck']),
+                    ]
                 ),
             ]),
         ]),
@@ -377,37 +395,37 @@ function buildFlashcardItem(card, activeTag, handlers) {
         el('div', { className: 'FlashcardBack' }, [card.back]),
         card.exampleSentence || card.exampleTranslation
             ? el('div', { className: 'FlashcardExample' }, [
-                  card.exampleSentence
-                      ? el('div', { className: 'FlashcardExampleSentence' }, [card.exampleSentence])
-                      : null,
-                  card.exampleTranslation
-                      ? el('div', { className: 'FlashcardExampleTranslation' }, [
-                            card.exampleTranslation,
-                        ])
-                      : null,
-              ])
+                card.exampleSentence
+                    ? el('div', { className: 'FlashcardExampleSentence' }, [card.exampleSentence])
+                    : null,
+                card.exampleTranslation
+                    ? el('div', { className: 'FlashcardExampleTranslation' }, [
+                        card.exampleTranslation,
+                    ])
+                    : null,
+            ])
             : null,
         card.notes ? el('div', { className: 'FlashcardNotes' }, [card.notes]) : null,
         Array.isArray(card.tags) && card.tags.length > 0
             ? el(
-                  'div',
-                  { className: 'TagList' },
-                  card.tags.map((tag) => {
-                      const isSelected = activeTag.toLowerCase() === tag.toLowerCase();
-                      return el(
-                          'button',
-                          {
-                              type: 'button',
-                              className: `TagChip${isSelected ? ' is-selected' : ''}`,
-                              onClick: () =>
-                                  handlers.onUpdateCardFilters({
-                                      tag: isSelected ? '' : tag,
-                                  }),
-                          },
-                          [`#${tag}`]
-                      );
-                  })
-              )
+                'div',
+                { className: 'TagList' },
+                card.tags.map((tag) => {
+                    const isSelected = activeTag.toLowerCase() === tag.toLowerCase();
+                    return el(
+                        'button',
+                        {
+                            type: 'button',
+                            className: `TagChip${isSelected ? ' is-selected' : ''}`,
+                            onClick: () =>
+                                handlers.onUpdateCardFilters({
+                                    tag: isSelected ? '' : tag,
+                                }),
+                        },
+                        [`#${tag}`]
+                    );
+                })
+            )
             : null,
     ]);
 }
@@ -462,7 +480,7 @@ function renderFlashcardsGridSection(host, deck, state, handlers) {
                         className: 'Btn BtnPrimary',
                         onClick: () => handlers.onOpenCreateCard(),
                     },
-                    ['+ Add first flashcard']
+                    [ICONS.plus(), el('span', {}, ['Add first flashcard'])]
                 ),
             ])
         );
@@ -572,11 +590,15 @@ function renderDeckDetailView(container, deck, state, handlers) {
                     el('span', { className: 'MetaChip' }, [
                         `${stats.total} ${stats.total === 1 ? 'card' : 'cards'}`,
                     ]),
-                    el('span', { className: 'MetaChip' }, [`${stats.mastered} mastered`]),
-                    el('span', { className: 'MetaChip' }, [`${stats.masteryPct}% mastery`]),
+                    buildDeckMasteryStrip({
+                        totalCards: stats.total,
+                        masteredCards: stats.mastered,
+                        masteryPct: stats.masteryPct,
+                    }),
                 ]),
             ]),
             el('div', { className: 'PageActions' }, [
+                buildViewModeSwitcher('manage', handlers.onSelectView),
                 el(
                     'button',
                     {
@@ -602,7 +624,7 @@ function renderDeckDetailView(container, deck, state, handlers) {
                         className: 'Btn BtnPrimary',
                         onClick: () => handlers.onOpenCreateCard(),
                     },
-                    ['+ New card']
+                    [ICONS.plus(), el('span', {}, ['New card'])]
                 ),
             ]),
         ]),
@@ -663,16 +685,16 @@ function renderProgressView(container, state, handlers) {
         ]),
         state.decks.length === 0
             ? el('div', { className: 'EmptyState' }, [
-                  el('h3', { className: 'EmptyTitle' }, ['No decks to track yet']),
-                  el('p', { className: 'EmptyText' }, [
-                      'Create a deck and add flashcards to start tracking mastery.',
-                  ]),
-              ])
+                el('h3', { className: 'EmptyTitle' }, ['No decks to track yet']),
+                el('p', { className: 'EmptyText' }, [
+                    'Create a deck and add flashcards to start tracking mastery.',
+                ]),
+            ])
             : el(
-                  'div',
-                  { className: 'DeckGrid' },
-                  state.decks.map((deck) => buildDeckCard(deck, handlers))
-              )
+                'div',
+                { className: 'DeckGrid' },
+                state.decks.map((deck) => buildDeckCard(deck, handlers))
+            )
     );
 }
 
@@ -714,16 +736,7 @@ export function renderWorkspace(container, state, handlers) {
 
     if (state.viewMode === 'study') {
         lastRenderedContext = contextKey;
-        renderComingSoonView(
-            container,
-            {
-                eyebrow: 'PHASE 2 / STUDY SESSION',
-                title: 'Interactive Flip-Card Study Mode',
-                description:
-                    'Flip-card review, keyboard shortcuts (Space, 1–4), and mastery tracking arrive in Phase 2 (Tasks 2.1 & 2.2). Manage your decks and cards in the meantime.',
-            },
-            handlers
-        );
+        renderStudyWorkspace(container, state, handlers);
         return;
     }
 

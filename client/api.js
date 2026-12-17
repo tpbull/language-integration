@@ -131,5 +131,25 @@ export const api = {
             method: 'DELETE',
         });
     },
+
+    getStudyQueue(deckId, mode = 'priority') {
+        const params = new URLSearchParams();
+        if (mode) {
+            params.set('mode', mode);
+        }
+        const queryString = params.toString();
+        return request(`/decks/${deckId}/study${queryString ? `?${queryString}` : ''}`);
+    },
+
+    submitReview(flashcardId, rating) {
+        return request(`/flashcards/${flashcardId}/review`, {
+            method: 'POST',
+            body: JSON.stringify({ rating }),
+        });
+    },
+
+    getDeckStats(deckId) {
+        return request(`/decks/${deckId}/stats`);
+    },
 };
 

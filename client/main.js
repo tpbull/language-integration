@@ -3,6 +3,7 @@ import { store, getActiveDeck } from './state.js';
 import { renderDeckSidebar } from './components/deckSidebar.js';
 import { renderWorkspace } from './components/flashcardManager.js';
 import { initModals } from './components/modals.js';
+import { handleStudyKeydown } from './components/studyMode.js';
 import { showToast } from './utils/dom.js';
 
 const sidebarEl = document.getElementById('appSidebar');
@@ -133,9 +134,63 @@ const modals = initModals({
     },
 });
 
+function pickDefaultStudyDeckId(decks) {
+    if (!Array.isArray(decks) || decks.length === 0) return null;
+    const withCards = decks.filter((d) => (d.cardCount ?? 0) > 0);
+    const pool = withCards.length > 0 ? withCards : decks;
+    const sorted = [...pool].sort((a, b) =>
+        String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''))
+    );
+    return sorted[0].id;
+}
+
 const uiHandlers = {
-    onSelectView(viewMode) {
-        store.setState({ viewMode, mobileNavOpen: false });
+    async onSelectView(viewMode) {
+        const state = store.getState();
+        let nextDeckId = state.activeDeckId;
+
+        if (viewMode === 'study' && nextDeckId === null && state.decks.length > 0) {
+            nextDeckId = pickDefaultStudyDeckId(state.decks);
+        }
+
+        store.setState({
+            viewMode,
+            activeDeckId: nextDeckId,
+            mobileNavOpen: false,
+        });
+
+        if (viewMode === 'manage' && nextDeckId !== null) {
+            await loadFlashcardsForActiveDeck({ refreshMeta: true });
+        }
+    },
+
+    onStartStudyDeck(deckId) {
+        window.clearTimeout(searchDebounceTimer);
+        store.setState({
+            activeDeckId: deckId,
+            viewMode: 'study',
+            mobileNavOpen: false,
+            filters: { q: '', tag: '', partOfSpeech: '' },
+            deckMetaOptions: { tags: [], partsOfSpeech: [] },
+        });
+    },
+
+    onSelectStudyDeck(deckId) {
+        store.setState({
+            activeDeckId: deckId,
+            viewMode: 'study',
+            mobileNavOpen: false,
+            filters: { q: '', tag: '', partOfSpeech: '' },
+            deckMetaOptions: { tags: [], partsOfSpeech: [] },
+        });
+    },
+
+    getDeckById(deckId) {
+        return store.getState().decks.find((d) => d.id === deckId) || null;
+    },
+
+    onStudyProgressUpdated() {
+        refreshDecks();
     },
 
     async onSelectDeck(deckId) {
@@ -289,6 +344,9 @@ if (window.innerWidth <= 1180) {
 }
 
 store.subscribe(syncPanels);
+document.addEventListener('keydown', (event) => {
+    handleStudyKeydown(event, store.getState());
+});
 syncPanels(store.getState());
 refreshDecks();
 

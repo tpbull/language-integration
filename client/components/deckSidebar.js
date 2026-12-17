@@ -52,7 +52,9 @@ export function renderDeckSidebar(container, state, handlers) {
     const deckItems =
         state.decks.length > 0
             ? state.decks.map((deck) => {
-                  const isActive = state.viewMode === 'manage' && state.activeDeckId === deck.id;
+                  const isActive =
+                      (state.viewMode === 'manage' || state.viewMode === 'study') &&
+                      state.activeDeckId === deck.id;
                   return el(
                       'button',
                       {
@@ -89,7 +91,7 @@ export function renderDeckSidebar(container, state, handlers) {
                         'aria-label': 'Create new deck',
                         onClick: () => handlers.onOpenCreateDeck(),
                     },
-                    ['+']
+                    [ICONS.plus()]
                 ),
             ]),
             el('div', { className: 'SidebarDeckList' }, deckItems),

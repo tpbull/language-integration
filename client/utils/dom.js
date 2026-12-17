@@ -100,6 +100,15 @@ export const ICONS = {
         svgIcon(['M12 5v14', 'M5 12h14']),
     chevronRight: () =>
         svgIcon(['M9 18l6-6-6-6']),
+    flip: () =>
+        svgIcon([
+            'M3 12a9 9 0 0 1 15-6.7L21 8',
+            'M21 3v5h-5',
+            'M21 12a9 9 0 0 1-15 6.7L3 16',
+            'M3 21v-5h5',
+        ]),
+    check: () =>
+        svgIcon(['M20 6L9 17l-5-5']),
 };
 
 export function showToast(message, { isError = false, duration = 2800 } = {}) {
