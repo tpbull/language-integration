@@ -3,15 +3,18 @@ import express from 'express';
 import { PROJECT_ROOT } from './db/database.js';
 import decksRouter from './routes/decksRouter.js';
 import flashcardsRouter from './routes/flashcardsRouter.js';
+import agentRouter from './routes/agentRouter.js';
+import { AiAgentService } from './services/aiAgentService.js';
 
 /**
  * Create and configure the Express application.
  * @param {import('node:sqlite').DatabaseSync} db
  * @returns {import('express').Express}
  */
-export function createApp(db) {
+export function createApp(db, options = {}) {
     const app = express();
     app.locals.db = db;
+    app.locals.aiService = options.aiService || new AiAgentService();
 
     app.use(express.json({ limit: '1mb' }));
 
@@ -45,6 +48,7 @@ export function createApp(db) {
 
     app.use('/api/decks', decksRouter);
     app.use('/api/flashcards', flashcardsRouter);
+    app.use('/api/agent', agentRouter);
 
     app.use((req, res) => {
         if (req.path.startsWith('/api')) {
