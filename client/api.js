@@ -151,5 +151,107 @@ export const api = {
     getDeckStats(deckId) {
         return request(`/decks/${deckId}/stats`);
     },
+
+    getChatHistory() {
+        return request('/agent/history');
+    },
+
+    clearChatHistory() {
+        return request('/agent/history', {
+            method: 'DELETE',
+        });
+    },
+
+    generateFlashcards(payload) {
+        return request('/agent/generate', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+    },
+
+    async streamChat(payload, { signal, onEvent } = {}) {
+        const response = await fetch(`${API_BASE}/agent/chat`, {
+            method: 'POST',
+            headers: {
+                Accept: 'text/event-stream',
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+            signal,
+        });
+
+        if (!response.ok) {
+            const contentType = response.headers.get('content-type') || '';
+            const body = contentType.includes('application/json')
+                ? await response.json()
+                : await response.text();
+            const message =
+                typeof body === 'object' && body !== null && body.error
+                    ? body.error
+                    : `Request failed (${response.status})`;
+            const details =
+                typeof body === 'object' && body !== null && Array.isArray(body.details)
+                    ? body.details
+                    : [];
+            throw new ApiError(response.status, message, details);
+        }
+
+        if (!response.body) {
+            throw new ApiError(500, 'Streaming response body is unavailable');
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+
+        const processBlock = (rawBlock) => {
+            const lines = rawBlock.split('\n');
+            let eventType = 'message';
+            const dataLines = [];
+
+            for (const line of lines) {
+                if (line.startsWith('event:')) {
+                    eventType = line.slice(6).trim();
+                } else if (line.startsWith('data:')) {
+                    dataLines.push(line.slice(5).trimStart());
+                }
+            }
+
+            if (dataLines.length === 0) return;
+
+            let data;
+            const rawData = dataLines.join('\n');
+            try {
+                data = JSON.parse(rawData);
+            } catch {
+                data = { text: rawData };
+            }
+
+            if (typeof onEvent === 'function') {
+                onEvent({ type: eventType, ...data });
+            }
+        };
+
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
+
+            let boundary = buffer.indexOf('\n\n');
+            while (boundary !== -1) {
+                const block = buffer.slice(0, boundary);
+                buffer = buffer.slice(boundary + 2);
+                if (block.trim()) {
+                    processBlock(block);
+                }
+                boundary = buffer.indexOf('\n\n');
+            }
+        }
+
+        const trailing = buffer + decoder.decode().replace(/\r\n/g, '\n');
+        if (trailing.trim()) {
+            processBlock(trailing);
+        }
+    },
 };
 

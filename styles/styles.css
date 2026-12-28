@@ -1418,6 +1418,54 @@ textarea:focus-visible {
     line-height: 1.55;
 }
 
+.ImportModeToggle {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+}
+
+.ImportModeBtn {
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.ImportModeBtn:hover:not(:disabled):not(.is-active) {
+    color: var(--ink-primary);
+}
+
+.ImportModeBtn.is-active {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border-color: var(--border-subtle);
+    box-shadow: 0 1px 2px rgba(17, 17, 19, 0.06);
+}
+
+.ImportModeBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.ImportDeckSection {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ImportDeckSection[hidden] {
+    display: none;
+}
+
 /* Toast Notifications */
 .ToastContainer {
     position: fixed;
@@ -1999,5 +2047,489 @@ textarea:focus-visible {
 
     .StudyShortcutsLegend {
         display: none;
+    }
+}
+
+/* AI Tutor Chat & Generated Flashcards */
+.StatusPill.is-streaming .StatusDot {
+    background: var(--accent-hover);
+    animation: agentPulse 1s ease-in-out infinite;
+}
+
+@keyframes agentPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.AgentEmptyState {
+    margin: auto 0;
+    padding: 28px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.AgentEmptyIcon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.AgentEmptyTitle {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink-primary);
+}
+
+.AgentEmptyText {
+    max-width: 260px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+}
+
+.ChatBubble {
+    word-break: break-word;
+}
+
+.ChatBubbleAssistant.is-error {
+    background: var(--danger-soft);
+    border-color: #fecaca;
+    color: var(--danger);
+}
+
+.ChatInlineCode {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(17, 17, 19, 0.08);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+}
+
+.StreamingDots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 2px;
+}
+
+.StreamingDots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-muted);
+    animation: agentBounce 1.1s ease-in-out infinite;
+}
+
+.StreamingDots span:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.StreamingDots span:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+@keyframes agentBounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+    40% { transform: translateY(-4px); opacity: 1; }
+}
+
+.GeneratedCardsPanel {
+    padding: 14px;
+    border: 1.5px solid var(--ink-primary);
+    border-radius: 14px;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-card-offset);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.CandidateDeckControl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.CandidateDeckLabel {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    white-space: nowrap;
+}
+
+.CandidateDeckSelect {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.CandidateNewDeckRow {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-subtle);
+}
+
+.CandidateCardList {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.CandidateCard {
+    padding: 10px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 120ms ease, background 120ms ease;
+}
+
+.CandidateCard.is-selected {
+    border-color: var(--ink-primary);
+    background: var(--bg-surface);
+}
+
+.CandidateCard.is-imported {
+    opacity: 0.78;
+    border-style: dashed;
+}
+
+.CandidateCardTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.CandidateCardTopLeft {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.CandidateCheckbox {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--ink-primary);
+    cursor: pointer;
+}
+
+.CandidateIndex {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+}
+
+.CandidateLinkBtn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    color: var(--ink-secondary);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.CandidateLinkBtn:hover {
+    color: var(--ink-primary);
+}
+
+.CandidateAddBtn {
+    padding: 4px 10px;
+    font-size: 11.5px;
+}
+
+.AddedBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: #dcfce7;
+    color: #166534;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.AddedBadge svg {
+    width: 12px;
+    height: 12px;
+}
+
+.CandidateBody {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.CandidateFrontRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.CandidateFront {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink-primary);
+}
+
+.CandidatePhonetics {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--ink-muted);
+}
+
+.CandidateBack {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+}
+
+.CandidateExample {
+    margin-top: 2px;
+    padding: 6px 8px;
+    border-left: 2.5px solid var(--accent);
+    background: var(--bg-surface);
+    border-radius: 0 6px 6px 0;
+    font-size: 12px;
+}
+
+.CandidateExampleSentence {
+    font-weight: 600;
+    color: var(--ink-primary);
+}
+
+.CandidateExampleTranslation {
+    margin-top: 1px;
+    color: var(--ink-muted);
+}
+
+.CandidateNotes {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    line-height: 1.4;
+}
+
+.CandidateTags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 2px;
+}
+
+.CandidateTag {
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-subtle);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background: var(--bg-surface);
+}
+
+.CandidateEditForm {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.CandidateEditRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.CandidateField {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.CandidateFieldLabel {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+}
+
+.CandidateInput {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-family: inherit;
+}
+
+.CandidateInput:focus {
+    outline: none;
+    border-color: var(--ink-primary);
+}
+
+.CandidateTextarea {
+    resize: vertical;
+}
+
+.CandidateEditFooter {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.AllImportedBanner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.AllImportedBanner svg {
+    width: 15px;
+    height: 15px;
+}
+
+.AgentComposerMeta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.GenerateModeToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.GenerateModeToggle svg {
+    width: 13px;
+    height: 13px;
+}
+
+.GenerateModeToggle:hover {
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+}
+
+.GenerateModeToggle.is-active {
+    border-color: var(--ink-primary);
+    background: var(--accent);
+    color: var(--ink-primary);
+}
+
+.PromptChip {
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.PromptChip:hover:not(:disabled) {
+    border-color: var(--ink-primary);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+}
+
+.PromptChip:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.ComposerBox {
+    background: var(--bg-surface);
+    align-items: flex-end;
+}
+
+.ComposerBox:focus-within {
+    border-color: var(--border-subtle);
+    box-shadow: none;
+}
+
+.ComposerInput {
+    color: var(--ink-primary);
+    font-family: inherit;
+    line-height: 1.4;
+    max-height: 108px;
+    overflow-y: auto;
+    resize: none;
+    padding: 5px 0;
+}
+
+.ComposerInput:focus,
+.ComposerInput:focus-visible {
+    outline: none;
+    border: none;
+    box-shadow: none;
+}
+
+.ComposerInput::placeholder {
+    color: var(--ink-muted);
+}
+
+.ComposerSendBtn {
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 120ms ease, color 120ms ease;
+}
+
+.ComposerSendBtn:disabled {
+    cursor: not-allowed;
+    background: #d4d4d8;
+    color: #ffffff;
+}
+
+.ComposerSendBtn.is-ready {
+    background: var(--ink-primary);
+    color: var(--ink-on-dark);
+}
+
+.ComposerSendBtn.is-ready:hover {
+    background: #27272a;
+}
+
+.ComposerSendBtn.is-stop {
+    background: var(--danger);
+    color: #ffffff;
+}
+
+@media (max-width: 1180px) {
+    .AgentContainer {
+        width: min(var(--agent-width), 100vw);
     }
 }

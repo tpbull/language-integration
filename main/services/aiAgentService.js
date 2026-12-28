@@ -1,5 +1,23 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
+export function detectFlashcardIntent(message) {
+    if (typeof message !== 'string') return false;
+    const text = message.trim();
+    if (!text) return false;
+    const hasActionVerb = /\b(generate|create|make|build|draft|prepare|produce|give me|suggest|write)\b/i.test(text);
+    const hasCardTarget = /\b(flash\s*cards?|cards?|deck|desk)\b/i.test(text);
+    return hasActionVerb && hasCardTarget;
+}
+
+export function extractRequestedCardCount(message, defaultCount = 10, maxCount = 20) {
+    if (typeof message !== 'string') return defaultCount;
+    const match = message.match(/\b(\d{1,3})\s*(?:flash\s*cards?|cards?|words?|phrases?)\b/i);
+    if (!match) return defaultCount;
+    const parsed = Number(match[1]);
+    if (!Number.isInteger(parsed) || parsed < 1) return defaultCount;
+    return Math.min(maxCount, parsed);
+}
+
 export function normalizeGeneratedCards(rawCards, count = 20) {
     if (!Array.isArray(rawCards)) return [];
     return rawCards.slice(0, Math.max(1, Math.min(20, Number(count) || 20)))
@@ -20,7 +38,7 @@ export function normalizeGeneratedCards(rawCards, count = 20) {
 }
 
 export class AiAgentService {
-    constructor({ apiKey = process.env.GEMINI_API_KEY, model = process.env.GEMINI_MODEL || 'gemini-2.5-flash' } = {}) {
+    constructor({ apiKey = process.env.GEMINI_API_KEY, model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite' } = {}) {
         this.apiKey = apiKey;
         this.model = model;
         this.client = apiKey ? new GoogleGenAI({ apiKey }) : null;
@@ -65,10 +83,11 @@ export class AiAgentService {
         }
 
         if (generateCards) {
+            const requestedCount = extractRequestedCardCount(message, 10, 20);
             const cards = await this.generate({
                 topic: message,
                 targetLanguage: deckContext?.targetLanguage || '',
-                count: 10,
+                count: requestedCount,
             });
             yield { type: 'cards', cards };
         }

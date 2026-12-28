@@ -4,7 +4,7 @@ import {
     getChatHistory,
 } from '../repositories/chatRepository.js';
 import { HttpError } from '../utils/validation.js';
-import { normalizeGeneratedCards } from '../services/aiAgentService.js';
+import { detectFlashcardIntent, normalizeGeneratedCards } from '../services/aiAgentService.js';
 
 export function getAgentHistory(req, res) {
     res.json(getChatHistory(req.app.locals.db));
@@ -42,6 +42,7 @@ export async function postAgentGenerate(req, res) {
         }), count);
         res.json({ cards });
     } catch (error) {
+        console.error('[agentController] generate failed:', error?.status || '', error?.message || error);
         throw new HttpError(502, 'AI provider request failed');
     }
 }
@@ -86,7 +87,7 @@ export async function postAgentChat(req, res) {
             message,
             history,
             deckContext,
-            generateCards: Boolean(body.generateCards),
+            generateCards: Boolean(body.generateCards) || detectFlashcardIntent(message),
         })) {
             if (event.type === 'token') {
                 fullText += event.text;
@@ -104,7 +105,8 @@ export async function postAgentChat(req, res) {
             generatedCards,
         });
         res.write(`event: done\ndata: ${JSON.stringify({ ok: true })}\n\n`);
-    } catch (_error) {
+    } catch (error) {
+        console.error('[agentController] chat stream failed:', error?.status || '', error?.message || error);
         res.write(`event: error\ndata: ${JSON.stringify({
             message: 'AI provider request failed',
         })}\n\n`);

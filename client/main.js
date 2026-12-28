@@ -4,6 +4,7 @@ import { renderDeckSidebar } from './components/deckSidebar.js';
 import { renderWorkspace } from './components/flashcardManager.js';
 import { initModals } from './components/modals.js';
 import { handleStudyKeydown } from './components/studyMode.js';
+import { initAgentChat } from './components/agentChat.js';
 import { showToast } from './utils/dom.js';
 
 const sidebarEl = document.getElementById('appSidebar');
@@ -12,8 +13,6 @@ const agentContainerEl = document.getElementById('agentContainer');
 const sidebarBackdropEl = document.getElementById('sidebarBackdrop');
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
 const mobileAgentBtn = document.getElementById('mobileAgentBtn');
-const closeAgentBtn = document.getElementById('closeAgentBtn');
-const agentQuickDeckBtn = document.getElementById('agentQuickDeckBtn');
 
 let searchDebounceTimer = null;
 let latestCardFetchToken = 0;
@@ -305,9 +304,43 @@ const uiHandlers = {
     },
 };
 
+const agentChat = initAgentChat(agentContainerEl, {
+    onClose() {
+        store.setState({ agentOpen: false });
+    },
+    async onDeckCreated() {
+        await refreshDecks();
+    },
+    async onCardsImported(deckId) {
+        await refreshDecks();
+        const state = store.getState();
+        if (state.activeDeckId === deckId && state.viewMode === 'manage') {
+            await loadFlashcardsForActiveDeck({ refreshMeta: true });
+        }
+    },
+    onRequestImportDeck({ cardCount, onConfirm }) {
+        const state = store.getState();
+        modals.openImportDeckModal({
+            decks: state.decks,
+            activeDeckId: state.activeDeckId,
+            cardCount,
+            onConfirm,
+        });
+    },
+    onConfirmClear(onConfirm) {
+        modals.openConfirmModal({
+            title: 'Clear chat history',
+            message: 'Delete all messages in your AI Tutor conversation? This cannot be undone.',
+            confirmLabel: 'Clear chat',
+            onConfirm,
+        });
+    },
+});
+
 function syncPanels(state) {
     renderDeckSidebar(sidebarEl, state, uiHandlers);
     renderWorkspace(workspaceEl, state, uiHandlers);
+    agentChat.update(state);
 
     agentContainerEl.classList.toggle('is-collapsed', !state.agentOpen);
     sidebarBackdropEl.classList.toggle('is-visible', state.mobileNavOpen);
@@ -323,19 +356,6 @@ sidebarBackdropEl.addEventListener('click', () => {
 
 mobileAgentBtn.addEventListener('click', () => {
     store.setState((prev) => ({ agentOpen: !prev.agentOpen, mobileNavOpen: false }));
-});
-
-closeAgentBtn.addEventListener('click', () => {
-    store.setState({ agentOpen: false });
-});
-
-agentQuickDeckBtn.addEventListener('click', () => {
-    const activeDeck = getActiveDeck();
-    if (activeDeck) {
-        uiHandlers.onOpenCreateCard();
-    } else {
-        uiHandlers.onOpenCreateDeck();
-    }
 });
 
 // Start with the AI drawer closed on narrower viewports so the main workspace isn't obscured.

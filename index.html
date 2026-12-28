@@ -40,83 +40,7 @@
             </main>
 
             <aside class="AgentContainer" id="agentContainer" aria-label="Meo AI Tutor">
-                <div class="AgentHeader">
-                    <div class="AgentIdentity">
-                        <div class="AgentAvatar" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="AgentTitle">Meo AI</div>
-                            <div class="AgentSubtitle">Language &amp; deck tutor</div>
-                        </div>
-                    </div>
-                    <div class="AgentHeaderActions">
-                        <span class="StatusPill">
-                            <span class="StatusDot" aria-hidden="true"></span>
-                            Phase 3
-                        </span>
-                        <button type="button" class="IconBtn AgentCloseBtn" id="closeAgentBtn" aria-label="Close AI panel">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                                <line x1="18" y1="6" x2="6" y2="18"></line>
-                                <line x1="6" y1="6" x2="18" y2="18"></line>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="AgentMessages">
-                    <div class="ChatBubble ChatBubbleUser">
-                        Give me contextual vocabulary phrases I can save to my active deck.
-                    </div>
-                    <div class="ChatBubble ChatBubbleAssistant">
-                        AI tutor chat, live streaming replies, and one-click flashcard imports will unlock here in Phase 3 (Task 3.2).
-                    </div>
-                    <div class="SuggestedCardPreview">
-                        <div class="SuggestedCardHeader">
-                            <span class="Eyebrow">SUGGESTED FLASHCARDS</span>
-                            <span class="YellowChip">Preview</span>
-                        </div>
-                        <div class="SuggestedPreviewItem">
-                            <div>
-                                <div class="SuggestedFront">Manage your decks first</div>
-                                <div class="SuggestedMeta">Create decks &amp; cards on the left to prepare your library</div>
-                            </div>
-                        </div>
-                        <button type="button" class="Btn BtnAccent BtnFull" id="agentQuickDeckBtn">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <path d="M12 5v14"></path>
-                                <path d="M5 12h14"></path>
-                            </svg>
-                            <span>Create a deck now</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="AgentComposer">
-                    <div class="PromptChipRow">
-                        <span class="PromptChip">Quiz due cards</span>
-                        <span class="PromptChip">Draft 5 cards</span>
-                        <span class="PromptChip">Grammar tip</span>
-                    </div>
-                    <div class="ComposerBox">
-                        <input
-                            type="text"
-                            class="ComposerInput"
-                            placeholder="Meo AI connects in Phase 3..."
-                            disabled
-                            aria-label="AI Tutor message input (available in Phase 3)"
-                        />
-                        <button type="button" class="ComposerSendBtn" disabled aria-label="Send message">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="12" y1="19" x2="12" y2="5"></line>
-                                <polyline points="5 12 12 5 19 12"></polyline>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
+                <!-- Populated by agentChat.js -->
             </aside>
         </div>
     </div>
@@ -325,6 +249,106 @@
             <div class="ModalFooter">
                 <button type="button" class="Btn BtnSecondary" data-close-modal="cardModal">Cancel</button>
                 <button type="submit" class="Btn BtnPrimary" id="cardSubmitBtn">Save flashcard</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Import Flashcards to Deck Modal -->
+    <dialog class="Modal" id="importDeckModal" aria-labelledby="importDeckModalTitle">
+        <form class="ModalForm" id="importDeckForm" novalidate>
+            <div class="ModalHeader">
+                <div>
+                    <div class="Eyebrow">IMPORT FLASHCARDS</div>
+                    <h2 class="ModalTitle" id="importDeckModalTitle">Select destination deck</h2>
+                </div>
+                <button type="button" class="IconBtn" data-close-modal="importDeckModal" aria-label="Close modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="ModalBody">
+                <p class="ConfirmMessage" id="importDeckSummary"></p>
+                <div class="FormAlert" id="importDeckFormError" hidden></div>
+
+                <div class="ImportModeToggle" role="tablist" aria-label="Destination deck option">
+                    <button
+                        type="button"
+                        class="ImportModeBtn is-active"
+                        id="importModeExistingBtn"
+                        role="tab"
+                        aria-selected="true"
+                        aria-controls="importExistingSection"
+                    >
+                        Existing deck
+                    </button>
+                    <button
+                        type="button"
+                        class="ImportModeBtn"
+                        id="importModeNewBtn"
+                        role="tab"
+                        aria-selected="false"
+                        aria-controls="importNewSection"
+                    >
+                        Create new deck
+                    </button>
+                </div>
+
+                <div class="ImportDeckSection" id="importExistingSection" role="tabpanel" aria-labelledby="importModeExistingBtn">
+                    <div class="FormGroup">
+                        <label class="FormLabel" for="importExistingDeckSelect">
+                            Choose deck <span class="RequiredMark">*</span>
+                        </label>
+                        <select id="importExistingDeckSelect" name="deckId" class="FormSelect"></select>
+                    </div>
+                </div>
+
+                <div class="ImportDeckSection" id="importNewSection" role="tabpanel" aria-labelledby="importModeNewBtn" hidden>
+                    <div class="FormGroup">
+                        <label class="FormLabel" for="importNewDeckNameInput">
+                            Deck name <span class="RequiredMark">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="importNewDeckNameInput"
+                            name="newDeckName"
+                            class="FormInput"
+                            placeholder="e.g., Japanese — N4 Travel Essentials"
+                            maxlength="120"
+                        />
+                    </div>
+
+                    <div class="FormGroup">
+                        <label class="FormLabel" for="importNewDeckLanguageInput">Target language / category</label>
+                        <input
+                            type="text"
+                            id="importNewDeckLanguageInput"
+                            name="newDeckLanguage"
+                            class="FormInput"
+                            placeholder="e.g., Japanese, Spanish, French"
+                            maxlength="60"
+                        />
+                    </div>
+
+                    <div class="FormGroup">
+                        <label class="FormLabel" for="importNewDeckDescriptionInput">Description</label>
+                        <textarea
+                            id="importNewDeckDescriptionInput"
+                            name="newDeckDescription"
+                            class="FormTextarea"
+                            rows="3"
+                            placeholder="Optional notes on what this deck covers..."
+                            maxlength="500"
+                        ></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ModalFooter">
+                <button type="button" class="Btn BtnSecondary" data-close-modal="importDeckModal">Cancel</button>
+                <button type="submit" class="Btn BtnPrimary" id="importDeckSubmitBtn">Import flashcards</button>
             </div>
         </form>
     </dialog>

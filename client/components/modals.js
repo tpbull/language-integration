@@ -59,6 +59,20 @@ export function initModals(handlers) {
     const cardExampleTranslationInput = document.getElementById('cardExampleTranslationInput');
     const cardNotesInput = document.getElementById('cardNotesInput');
 
+    const importDeckModal = document.getElementById('importDeckModal');
+    const importDeckForm = document.getElementById('importDeckForm');
+    const importDeckSummary = document.getElementById('importDeckSummary');
+    const importDeckFormError = document.getElementById('importDeckFormError');
+    const importModeExistingBtn = document.getElementById('importModeExistingBtn');
+    const importModeNewBtn = document.getElementById('importModeNewBtn');
+    const importExistingSection = document.getElementById('importExistingSection');
+    const importNewSection = document.getElementById('importNewSection');
+    const importExistingDeckSelect = document.getElementById('importExistingDeckSelect');
+    const importNewDeckNameInput = document.getElementById('importNewDeckNameInput');
+    const importNewDeckLanguageInput = document.getElementById('importNewDeckLanguageInput');
+    const importNewDeckDescriptionInput = document.getElementById('importNewDeckDescriptionInput');
+    const importDeckSubmitBtn = document.getElementById('importDeckSubmitBtn');
+
     const confirmModal = document.getElementById('confirmModal');
     const confirmModalTitle = document.getElementById('confirmModalTitle');
     const confirmModalMessage = document.getElementById('confirmModalMessage');
@@ -67,6 +81,24 @@ export function initModals(handlers) {
     let editingDeckId = null;
     let editingCardId = null;
     let pendingConfirmAction = null;
+    let pendingImportAction = null;
+    let importMode = 'existing';
+    let importCardCount = 1;
+
+    function syncImportModeUI() {
+        const isExisting = importMode === 'existing';
+        importModeExistingBtn.classList.toggle('is-active', isExisting);
+        importModeExistingBtn.setAttribute('aria-selected', String(isExisting));
+        importModeNewBtn.classList.toggle('is-active', !isExisting);
+        importModeNewBtn.setAttribute('aria-selected', String(!isExisting));
+        importExistingSection.hidden = !isExisting;
+        importNewSection.hidden = isExisting;
+
+        const cardLabel = `${importCardCount} flashcard${importCardCount === 1 ? '' : 's'}`;
+        importDeckSubmitBtn.textContent = isExisting
+            ? `Import ${cardLabel}`
+            : `Create deck & import ${importCardCount}`;
+    }
 
     document.querySelectorAll('[data-close-modal]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -75,12 +107,71 @@ export function initModals(handlers) {
         });
     });
 
-    [deckModal, cardModal, confirmModal].forEach((dialog) => {
+    [deckModal, cardModal, importDeckModal, confirmModal].forEach((dialog) => {
         dialog.addEventListener('click', (event) => {
             if (event.target === dialog) {
                 closeDialog(dialog);
             }
         });
+    });
+
+    importModeExistingBtn.addEventListener('click', () => {
+        if (importModeExistingBtn.disabled) return;
+        importMode = 'existing';
+        showFormError(importDeckFormError, '');
+        syncImportModeUI();
+        importExistingDeckSelect.focus();
+    });
+
+    importModeNewBtn.addEventListener('click', () => {
+        importMode = 'new';
+        showFormError(importDeckFormError, '');
+        syncImportModeUI();
+        importNewDeckNameInput.focus();
+    });
+
+    importDeckForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!pendingImportAction) return;
+        showFormError(importDeckFormError, '');
+
+        let payload;
+        if (importMode === 'existing') {
+            const deckId = Number(importExistingDeckSelect.value);
+            if (!Number.isInteger(deckId) || deckId <= 0) {
+                showFormError(importDeckFormError, 'Please select an existing deck.');
+                importExistingDeckSelect.focus();
+                return;
+            }
+            payload = { mode: 'existing', deckId };
+        } else {
+            const name = importNewDeckNameInput.value.trim();
+            if (!name) {
+                showFormError(importDeckFormError, 'Deck name is required.');
+                importNewDeckNameInput.focus();
+                return;
+            }
+            payload = {
+                mode: 'new',
+                newDeck: {
+                    name,
+                    targetLanguage: importNewDeckLanguageInput.value.trim(),
+                    description: importNewDeckDescriptionInput.value.trim(),
+                },
+            };
+        }
+
+        importDeckSubmitBtn.disabled = true;
+        try {
+            await pendingImportAction(payload);
+            pendingImportAction = null;
+            closeDialog(importDeckModal);
+        } catch (err) {
+            const detailMsg = err.details?.[0]?.message;
+            showFormError(importDeckFormError, detailMsg || err.message || 'Unable to import flashcards.');
+        } finally {
+            importDeckSubmitBtn.disabled = false;
+        }
     });
 
     deckForm.addEventListener('submit', async (event) => {
@@ -215,6 +306,46 @@ export function initModals(handlers) {
 
             cardModal.showModal();
             cardFrontInput.focus();
+        },
+
+        openImportDeckModal({ decks, activeDeckId, cardCount = 1, onConfirm }) {
+            pendingImportAction = onConfirm;
+            importCardCount = Math.max(1, Number(cardCount) || 1);
+            showFormError(importDeckFormError, '');
+
+            const cardLabel = `${importCardCount} selected flashcard${importCardCount === 1 ? '' : 's'}`;
+            importDeckSummary.textContent = `Choose an existing deck or create a new deck to import ${cardLabel}.`;
+
+            const hasDecks = Array.isArray(decks) && decks.length > 0;
+            importExistingDeckSelect.replaceChildren(
+                ...(hasDecks
+                    ? decks.map((d) =>
+                        el('option', { value: String(d.id) }, [d.name])
+                    )
+                    : [el('option', { value: '' }, ['No existing decks yet'])])
+            );
+
+            importModeExistingBtn.disabled = !hasDecks;
+            importMode = hasDecks ? 'existing' : 'new';
+
+            if (hasDecks) {
+                const defaultDeckId = activeDeckId !== null && decks.some((d) => d.id === activeDeckId)
+                    ? activeDeckId
+                    : decks[0].id;
+                importExistingDeckSelect.value = String(defaultDeckId);
+            }
+
+            importNewDeckNameInput.value = '';
+            importNewDeckLanguageInput.value = '';
+            importNewDeckDescriptionInput.value = '';
+
+            syncImportModeUI();
+            importDeckModal.showModal();
+            if (importMode === 'existing') {
+                importExistingDeckSelect.focus();
+            } else {
+                importNewDeckNameInput.focus();
+            }
         },
 
         openConfirmModal({ title, message, confirmLabel = 'Delete', onConfirm }) {
